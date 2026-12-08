@@ -1,3 +1,4 @@
 rootProject.name = 'ticket-booking'
 
 include 'common'
+include 'event-service'

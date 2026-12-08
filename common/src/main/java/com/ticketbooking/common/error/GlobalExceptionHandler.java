@@ -4,8 +4,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.dao.PessimisticLockingFailureException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -73,8 +76,23 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleUnexpected(Exception ex) {
+        // Spring MVC's own failures (unknown route, missing parameter, wrong method, ...) keep their 4xx status
+        if (ex instanceof ErrorResponse errorResponse && errorResponse.getStatusCode().is4xxClientError()) {
+            return frameworkProblem(errorResponse);
+        }
         log.error("Unhandled exception", ex);
         return problem(CommonErrorCode.INTERNAL_ERROR, "An unexpected error occurred");
+    }
+
+    private static ProblemDetail frameworkProblem(ErrorResponse errorResponse) {
+        HttpStatusCode status = errorResponse.getStatusCode();
+        HttpStatus known = HttpStatus.resolve(status.value());
+        String code = known != null ? known.name() : "HTTP_" + status.value();
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, errorResponse.getBody().getDetail());
+        problem.setTitle(errorResponse.getBody().getTitle());
+        problem.setType(URI.create("urn:ticket-booking:error:" + code.toLowerCase().replace('_', '-')));
+        problem.setProperty("code", code);
+        return problem;
     }
 
     /** Builds the standard problem body; also used by filters and security handlers that run outside MVC. */

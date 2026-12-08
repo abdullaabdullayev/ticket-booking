@@ -1,0 +1,38 @@
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  application:
+    name: event-service
+  datasource:
+    url: ${EVENT_DB_URL:jdbc:postgresql://localhost:5432/event_db}
+    username: ${POSTGRES_USER:tickets}
+    password: ${POSTGRES_PASSWORD:change-me-postgres}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        # a hall with thousands of seats is inserted in a few round trips, not one per seat
+        jdbc.batch_size: 500
+        order_inserts: true
+  flyway:
+    enabled: true
+
+catalog:
+  supported-currencies: AZN,USD,EUR
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
