@@ -14,6 +14,7 @@ import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -64,6 +65,10 @@ class GlobalExceptionHandlerTest {
 
         @PostMapping("/holds")
         void hold(@Valid @RequestBody HoldRequest request) {
+        }
+
+        @GetMapping("/search")
+        void search(@RequestParam String city) {
         }
     }
 
@@ -120,6 +125,20 @@ class GlobalExceptionHandlerTest {
         mvc.perform(post("/holds").contentType(MediaType.APPLICATION_JSON).content("{not json"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("MALFORMED_REQUEST"));
+    }
+
+    @Test
+    void missingRequestParameterIsClientErrorNotServerError() throws Exception {
+        mvc.perform(get("/search"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("BAD_REQUEST"));
+    }
+
+    @Test
+    void wrongHttpMethodKeepsItsStatus() throws Exception {
+        mvc.perform(post("/search"))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(jsonPath("$.code").value("METHOD_NOT_ALLOWED"));
     }
 
     @Test

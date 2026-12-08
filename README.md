@@ -79,7 +79,7 @@ flowchart LR
 | Service | Port | Responsibility | Status |
 |---|---|---|---|
 | `common` | – | Money type, RFC 7807 errors, lock-failure mapping, event contracts | ✅ |
-| `event-service` | 8081 | Venues, halls, seat layouts, events, price categories | ⏳ |
+| `event-service` | 8081 | Venues, halls, seat layouts, events, price categories | ✅ |
 | `booking-service` | 8082 | Command side: holds, event-sourced bookings, sharded seat inventory | ⏳ |
 | `queue-service` | 8083 | Virtual waiting room, admission tokens | ⏳ |
 | `payment-service` | 8084 | Simulated provider with configurable latency and failure rate | ⏳ |
@@ -262,7 +262,7 @@ under heavy contention they are an expected outcome that the client may retry.
 | Stage | Scope | Status |
 |---|---|---|
 | 0 | Project skeleton, `common` module, local infrastructure, CI | ✅ |
-| 1 | `event-service`: venues, halls, seat layouts, events, price categories | ⏳ |
+| 1 | `event-service`: venues, halls, seat layouts, events, price categories | ✅ |
 | 2 | `booking-service`: seat inventory, holds with TTL, pessimistic and optimistic strategies, expiry sweeper, concurrency tests proving no oversell | ⏳ |
 | 3 | Redis Lua holds in front of the database | ⏳ |
 | 4 | Event Sourcing for bookings, events to Kafka; `seatmap-service` CQRS projection and WebSocket push | ⏳ |
