@@ -1,0 +1,54 @@
+server:
+  port: ${SERVER_PORT:8082}
+
+spring:
+  application:
+    name: booking-service
+  datasource:
+    url: ${BOOKING_DB_URL:jdbc:postgresql://localhost:5432/booking_db}
+    username: ${POSTGRES_USER:tickets}
+    password: ${POSTGRES_PASSWORD:change-me-postgres}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:20}
+      # A buyer must never wait forever behind another buyer's row lock: give up after 3 s
+      # (surfaces as 409 CONCURRENT_MODIFICATION, which the client may retry).
+      connection-init-sql: SET lock_timeout = '3s'
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc.batch_size: 100
+        order_updates: true
+        order_inserts: true
+  flyway:
+    enabled: true
+
+booking:
+  # PESSIMISTIC | OPTIMISTIC | ATOMIC_UPDATE (see README, "Pessimistic vs optimistic locking")
+  lock-strategy: ${BOOKING_LOCK_STRATEGY:ATOMIC_UPDATE}
+  hold-ttl: 10m
+  max-seats-per-hold: 10
+  # attempts for a hold that lost a lock race (optimistic version conflict, lock timeout, deadlock)
+  lock-attempts: 3
+  sweeper:
+    enabled: true
+    interval: 5s
+    batch-size: 200
+  catalog:
+    base-url: ${EVENT_SERVICE_URL:http://localhost:8081}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
